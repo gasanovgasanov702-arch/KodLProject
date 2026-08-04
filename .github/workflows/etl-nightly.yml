@@ -1,0 +1,25 @@
+name: ETL Nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run ETL
+        working-directory: backend
+        env:
+          DATABASE_URL_SYNC: ${{ secrets.DATABASE_URL_SYNC }}
+          ETL_DATA_DIR: /tmp/etl
+        run: |
+          pip install -e .
+          python -m app.etl.run --sources dailymed,rxnorm,openfda
